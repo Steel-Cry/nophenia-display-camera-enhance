@@ -1,0 +1,24 @@
+source\ 说明
+================
+这里的 4 个源文件是从 nophenia v1.03 的 PCK 中解出的原始资源，经修改后作为补丁内容（可读、供审查）：
+
+- global_config.gd : 增加 render_aspect / render_scale / render_height 等配置项（由 nophenia_mod.ini 读取）。
+- global_game.gd   : 核心改动：
+    · 原生像素渲染：按输出分辨率（屏幕比例）动态设置 content_scale_size / content_scale_factor；
+    · 渲染分辨率（高度）：降低时整幅画面按「垂直像素 × 比例」做像素化重采样（低分辨率层）；
+    · 超采样：3D 场景先高分辨率渲染再缩回（render_scale）；
+    · 读取 user://nophenia_mod.ini：输出分辨率覆盖、渲染分辨率、超采样、画幅 / 自定义画幅、拍照增强总开关、
+      焦距显示 / 换算系数 / 曝光补偿 EV 等；
+    · 拍照模式增强：画幅列表（按宽高比排序）、【 】 切换、三分线、水平仪、相机滚转（Z / C / X）、
+      右下角焦距 / EV 显示、曝光补偿（乘在场景 tonemap_exposure 上，; / ' 键）、Slow Move（Shift）等；
+    · 选关：读 mod.ini 的 start_stage，进游戏后自动 change_stage 到该关（用后删除该键）；
+    · 宽屏适配：运行时把原版写死 640×480 的全屏浮层（stage_end/stage_ash 的 bloom、转场黑幕）铺满视口；
+      圆形转场的 screen_width/height 也改成实际视口尺寸（正圆，不椭圆）；
+    · 按住 Shift（Slow Move）期间保持拍照 HUD 显示（不让空闲计时器把它藏掉）；
+    · 移除原版旧的「宽屏」开关逻辑。
+- freecam.gd       : 相机移动 / 滚转逻辑：滚转 90°/秒（按住 Shift 45°/秒）、
+                    Slow Move（按住 Shift：1/4 速、无惯性、Q/E 再 ×0.5）。
+- pause_menu.tscn  : 移除「设置 → 显示」里已失效的 option_widescreen 项。
+
+补丁会把原版 PCK 里的这两个 .gd.remap 删除，放入上面的 .gd 文本源码；
+pause_menu.tscn 用修改后的版本替换。其余 3766 个文件原样保留。
