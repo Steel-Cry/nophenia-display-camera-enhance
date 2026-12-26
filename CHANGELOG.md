@@ -1,5 +1,9 @@
 # 更新要点（CHANGELOG）
 
+## v1.53
+- 修：拍照模式下屏幕中心的原版十字准星偏左上 —— `photo_mode_layer/viewfinder` 的图标（11×13）原本以 40×40 框的**左上角**对齐（STRETCH_KEEP）→ 改为框内居中（STRETCH_KEEP_CENTERED）。各画幅通用。
+- 修：圆形转场（trans_circular）在 21:9 / 65:24 / 32:9 等宽画幅下，动画结束后四角黑边仍盖着、要再等约 0.7 秒才突然消失 —— shader 的结束 `state` 写死 1.1，小于宽画幅所需的临界半径（65:24 要 ≈1.44）。现在按当前画幅计算：`_trans_circular_max()`（65:24 ≈ 1.50、21:9 ≈ 1.33、32:9 ≈ 1.91；16:9 / 4:3 仍是 1.1 不变）。
+
 ## 开源（v1.52 源码包）
 - 以 **GPL-3.0-or-later**（copyleft / 传染性开源）发布；版权行 `Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214`；补充说明见 `NOTICE.md`。
 - 附带开源源码包（`src/`、`mod/`、`art/`、`assets/`、`lang/`、`build.ps1`、README、LICENSE、NOTICE、CHANGELOG）。

@@ -2,7 +2,7 @@
 
 > 仓库首页 / 项目介绍见 [README.md](README.md)（中文，作者手写；English: [README.en.md](README.en.md)）；本文件是**开发 / 构建 / 改法 / 许可**的详细说明。
 > 非官方粉丝补丁。只支持 **nophenia v1.03（Steam 版）**，不包含原版游戏文件。
-> 当前版本 **v1.52** · Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
+> 当前版本 **v1.53** · Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
 > 许可证：**GPL-3.0-or-later**（全文见 `LICENSE`；补充说明见 `NOTICE.md`）
 
 一个给 *nophenia* 做**宽屏/高分辨率** + **拍照模式增强**的小工具：读取原版 `nophenia.exe`，

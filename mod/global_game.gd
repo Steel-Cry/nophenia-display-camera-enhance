@@ -255,7 +255,7 @@ func trans(_in: bool = false, _buffer_audio: bool = true):
    await create_tween().tween_property(%trans_pixel.material, "shader_parameter/state", -1.0 + 2.0 * int(! _in), 0.6 * _time_mult).finished
   6:
    %trans_circular.show()
-   await create_tween().tween_property(%trans_circular.material, "shader_parameter/state", 1.1 * int(! _in), 0.7 * _time_mult).from(1.1 * int(_in)).set_trans(Tween.TRANS_SINE).finished
+   await create_tween().tween_property(%trans_circular.material, "shader_parameter/state", _trans_circular_max() * int(! _in), 0.7 * _time_mult).from(_trans_circular_max() * int(_in)).set_trans(Tween.TRANS_SINE).finished
   7:
    %trans_invert.show()
    await create_tween().tween_property(%trans_invert, "color:a", 1.0 * int(_in), 0.7 * _time_mult).from(1.0 * int(! _in)).set_trans(Tween.TRANS_SINE).finished
@@ -467,6 +467,7 @@ func _ensure_photo_grid() -> void:
    _photo_grid_node.add_child(_grid_line(_vertical, _t, Color(0.0, 0.0, 0.0, 0.35), 1.0))
    _photo_grid_node.add_child(_grid_line(_vertical, _t, Color(1.0, 1.0, 1.0, 0.32), 0.0))
 func _ensure_photo_hud() -> void:
+ _center_photo_viewfinder()
  if ! _camera_enhance: return
  _ensure_photo_grid()
  _ensure_photo_level()
@@ -1197,3 +1198,27 @@ func _fit_trans_circular() -> void:
  if _cw == null or absf(float(_cw) - _vs.x) > 0.01:
   _m.set_shader_parameter("screen_width", _vs.x)
   _m.set_shader_parameter("screen_height", _vs.y)
+
+func _trans_circular_max() -> float:
+ _fit_trans_circular()
+ var _ratio: float = 16.0 / 9.0
+ var _tc: CanvasItem = get_node_or_null("%trans_circular") as CanvasItem
+ if _tc != null:
+  var _m: ShaderMaterial = _tc.material as ShaderMaterial
+  if _m != null:
+   var _sw = _m.get_shader_parameter("screen_width")
+   var _sh = _m.get_shader_parameter("screen_height")
+   if _sw != null and _sh != null and float(_sh) > 0.0:
+    _ratio = float(_sw) / float(_sh)
+ var _d: float = sqrt(0.25 * _ratio * _ratio + 0.25)
+ return maxf(1.1, _d + 0.06)
+
+func _center_photo_viewfinder() -> void:
+ var _layer: Node = get_tree().root.find_child("photo_mode_layer", true, false)
+ if _layer == null and nia != null:
+  _layer = nia.get_node_or_null("%photo_mode_layer")
+ if _layer == null: return
+ var _vf: TextureRect = _layer.get_node_or_null("viewfinder") as TextureRect
+ if _vf == null: return
+ if _vf.stretch_mode != TextureRect.STRETCH_KEEP_CENTERED:
+  _vf.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED

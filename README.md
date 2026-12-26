@@ -1,6 +1,6 @@
 # 《nophenia》 宽屏补丁 & 拍照模式增强工具  
 
- (v1.52 · for nophenia v1.03 Steam版)
+ (v1.53 · for nophenia v1.03 Steam版)
 
 **简体中文** ｜ [English](README.en.md)
 
@@ -52,9 +52,9 @@
 
 ## 下载 / 安装 / 卸载：
 
-准备好Steam版 V1.03 《nophenia》文件后，前往 [Releases](../../releases) 页面下载 `nophenia_display_patch_v1.52_publish.zip`，解压后双击 `NopheniaDisplayPatch.exe`。
+准备好Steam版 V1.03 《nophenia》文件后，前往 [Releases](../../releases) 页面下载 `nophenia_display_patch_v1.53_publish.zip`，解压后双击 `NopheniaDisplayPatch.exe`。
 
-警告“未知发布者”先点“**更多信息**”再点“**仍要运行”**，并放行UAC，即可运行补丁工具。
+警告“未知发布者”先点“**更多信息**”再点“**仍要运行**”，并放行UAC，即可运行补丁工具。
 
 如需卸载，只要删掉补丁工具和增强版游戏 `nophenia_mod.exe` 即可。
 
@@ -96,7 +96,7 @@
 
 ## 许可证
 
-本项目以 **GPL-3.0** 许可开源：可以自由使用、修改、分发；但把修改后的版本分发出去时，请同样以 GPL-3.0 开源并附上源码。详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md)。源码在本仓库，也可从 Releases 的 `nophenia_display_patch_v1.52_source.zip` 下载。
+本项目以 **GPL-3.0** 许可开源：可以自由使用、修改、分发；但把修改后的版本分发出去时，请同样以 GPL-3.0 开源并附上源码。详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md)。源码在本仓库，也可从 Releases 的 `nophenia_display_patch_v1.53_source.zip` 下载。
 
 ## 大肥鱼写的说明：
 
