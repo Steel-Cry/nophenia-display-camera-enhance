@@ -593,7 +593,7 @@ func _ensure_photo_aspect_hint() -> void:
  if ! input_changed.is_connected(_apply_aspect_key_text): input_changed.connect(_apply_aspect_key_text)
 func _apply_aspect_key_text() -> void:
  if _photo_aspect_key_nodes.size() < 2: return
- var _txt: Array = ["【", "】"]
+ var _txt: Array = ["[", "]"]
  for _i in range(2):
   var _h: Node = _photo_aspect_key_nodes[_i]
   if _h == null or ! is_instance_valid(_h): continue
@@ -767,14 +767,14 @@ func _ensure_topright_hints() -> void:
    _ev.physical_keycode = _def[1]
    InputMap.action_add_event(_def[0], _ev)
  # R : Reset Zoom
- var _rrow: HBoxContainer = _make_tr_row("photo_reset_camera_hint", 16.0, "Reset Zoom")
+ var _rrow: HBoxContainer = _make_tr_row("photo_reset_camera_hint", 160.0, "Reset Zoom")
  var _hr: Control = _scene.instantiate()
  _hr.name = "hint_reset_camera"
  _hr.set("_input_action", "reset_freecam")
  _rrow.add_child(_hr)
  _layer.add_child(_rrow)
  # Exposure : ; / '
- var _erow: HBoxContainer = _make_tr_row("photo_exposure_hints", 64.0, "Exposure")
+ var _erow: HBoxContainer = _make_tr_row("photo_exposure_hints", 16.0, "Exposure")
  var _hd: Control = _scene.instantiate()
  _hd.name = "hint_exposure_down"
  _hd.set("_input_action", "photo_exposure_down")
@@ -785,14 +785,14 @@ func _ensure_topright_hints() -> void:
  _erow.add_child(_hu)
  _layer.add_child(_erow)
  # Slow Move : Shift
- var _srow: HBoxContainer = _make_tr_row("photo_slowmove_hints", 112.0, "Slow Move")
+ var _srow: HBoxContainer = _make_tr_row("photo_slowmove_hints", 64.0, "Slow Move")
  var _hs: Control = _scene.instantiate()
  _hs.name = "hint_slow_move"
  _hs.set("_input_action", "run_freecam")
  _srow.add_child(_hs)
  _layer.add_child(_srow)
  # Zoom : wheel
- var _zrow: HBoxContainer = _make_tr_row("photo_zoom_hints", 160.0, "Zoom")
+ var _zrow: HBoxContainer = _make_tr_row("photo_zoom_hints", 112.0, "Zoom")
  var _hz: Control = _scene.instantiate()
  _hz.name = "hint_wheel_zoom"
  _hz.set("_input_action", "photo_wheel_zoom")
@@ -1141,6 +1141,8 @@ func _process(delta: float) -> void:
  var _fc: Node3D = nia.get_node_or_null("%freecam")
  if _fc == null: return
  _update_focal_display(_fc)
+ _align_photo_hint_rows()
+ _align_right_hint_rows()
  var _dir: float = 0.0
  if Input.is_key_pressed(KEY_Z): _dir += 1.0
  if Input.is_key_pressed(KEY_C): _dir -= 1.0
@@ -1222,3 +1224,96 @@ func _center_photo_viewfinder() -> void:
  if _vf == null: return
  if _vf.stretch_mode != TextureRect.STRETCH_KEEP_CENTERED:
   _vf.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+
+func _align_photo_hint_rows() -> void:
+ if ! is_instance_valid(_photo_roll_hints) and ! is_instance_valid(_photo_aspect_hints): return
+ if nia == null or ! is_instance_valid(nia): return
+ var _layer: Node = nia.get_node_or_null("%photo_mode_layer")
+ if _layer == null: return
+ var _orig: Node = _layer.get_node_or_null("v_box_container/control_hint_smile_howl")
+ if _orig == null: return
+ var _src: Array = _orig.get_children()
+ if _src.size() < 2: return
+ var _s0: Control = _src[0] as Control
+ var _s1: Control = _src[1] as Control
+ if _s0 == null or _s1 == null: return
+ var _w0: float = _s0.custom_minimum_size.x
+ var _w1: float = _s1.custom_minimum_size.x
+ if _w0 <= 0.0: _w0 = _s0.size.x
+ if _w1 <= 0.0: _w1 = _s1.size.x
+ if _w0 <= 0.0 or _w1 <= 0.0: return
+ var _lk: Control = _s1.get_node_or_null("%hint_key_info") as Control
+ if _lk == null: return
+ var _lx: float = _lk.position.x
+ for _row in [_layer.get_node_or_null("v_box_container/h_box_container"), _photo_roll_hints, _photo_aspect_hints]:
+  if _row == null or ! is_instance_valid(_row): continue
+  var _rc: Array = _row.get_children()
+  if _rc.size() < 2: continue
+  for _i in 2:
+   var _c: Control = _rc[_i] as Control
+   if _c == null: continue
+   var _tw: float = _w0 if _i == 0 else _w1
+   if absf(_c.custom_minimum_size.x - _tw) > 0.25: _c.custom_minimum_size.x = _tw
+   var _pv: Control = _c.get_node_or_null("%hint_preview") as Control
+   if _pv != null and absf(_pv.custom_minimum_size.x - _tw) > 0.25: _pv.custom_minimum_size.x = _tw
+   if _i == 1:
+    var _ki: Control = _c.get_node_or_null("%hint_key_info") as Control
+    if _ki != null and absf(_ki.position.x - _lx) > 0.25: _ki.position.x = _lx
+
+func _align_right_hint_rows() -> void:
+ if nia == null or ! is_instance_valid(nia): return
+ var _layer: Node = nia.get_node_or_null("%photo_mode_layer")
+ if _layer == null: return
+ var _rows: Array = []
+ var _lasts: Array = []
+ var _pvs: Array = []
+ var _pads: Array = []
+ for _rn in ["photo_exposure_hints", "photo_slowmove_hints", "photo_zoom_hints", "photo_reset_camera_hint"]:
+  var _r: Control = _layer.get_node_or_null(_rn) as Control
+  if _r == null: continue
+  var _last: Control = null
+  for _k in _r.get_children():
+   if _k is Control and (_k as Control).get_node_or_null("%hint_preview") != null:
+    _last = _k
+  if _last == null: return
+  var _pv: Control = _last.get_node_or_null("%hint_preview") as Control
+  if _pv.get_global_rect().size.x < 5.0: return
+  var _pad: Control = _r.get_node_or_null("row_pad") as Control
+  if _pad == null:
+   _pad = Control.new()
+   _pad.name = "row_pad"
+   _pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+   _r.add_child(_pad)
+  _rows.append(_r)
+  _lasts.append(_last)
+  _pvs.append(_pv)
+  _pads.append(_pad)
+ if _rows.size() < 2: return
+ var _vs: float = get_viewport().get_visible_rect().size.x
+ var _lmar: float = 13.1
+ var _orig_row: Node = _layer.get_node_or_null("v_box_container/control_hint_smile_howl")
+ if _orig_row != null and _orig_row.get_child_count() > 0:
+  var _m0: Control = _orig_row.get_child(0) as Control
+  if _m0 != null:
+   var _mpv: Control = _m0.get_node_or_null("%hint_preview") as Control
+   if _mpv != null and _mpv.get_global_rect().size.x > 5.0:
+    _lmar = _mpv.get_global_rect().position.x
+ var _sh: Array = []
+ var _mx: float = 0.0
+ for _i in _rows.size():
+  var _c: Control = _lasts[_i] as Control
+  var _pv2: Control = _pvs[_i] as Control
+  var _sv: float = _c.get_global_rect().end.x - _pv2.get_global_rect().end.x
+  if _sv < 0.0: _sv = 0.0
+  _sh.append(_sv)
+  if _sv > _mx: _mx = _sv
+ if _mx <= 0.0: return
+ var _or: float = _mx + 4.0 - _lmar
+ for _i in _rows.size():
+  var _r2: Control = _rows[_i] as Control
+  if absf(_r2.offset_right - _or) > 0.15:
+   _r2.offset_right = _or
+  var _p: Control = _pads[_i] as Control
+  var _want: float = round(_mx - float(_sh[_i]))
+  if absf(_p.custom_minimum_size.x - _want) > 0.15:
+   _p.custom_minimum_size.x = _want

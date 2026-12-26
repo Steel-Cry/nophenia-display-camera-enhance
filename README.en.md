@@ -1,6 +1,6 @@
 # 《nophenia》 Widescreen Patch & Photo Mode Enhancer
 
- (v1.53 · for nophenia v1.03 Steam)
+ (v1.54 · for nophenia v1.03 Steam)
 
 [简体中文](README.md) ｜ **English**
 
@@ -50,7 +50,7 @@ Using the debug entry points the *nophenia* developers left behind, you can star
 
 ## Download / Install / Uninstall
 
-With your Steam copy of *nophenia* v1.03 ready, go to the [Releases](../../releases) page and download `nophenia_display_patch_v1.53_publish.zip`. Unzip it and double-click `NopheniaDisplayPatch.exe`.
+With your Steam copy of *nophenia* v1.03 ready, go to the [Releases](../../releases) page and download `nophenia_display_patch_v1.54_publish.zip`. Unzip it and double-click `NopheniaDisplayPatch.exe`.
 
 If Windows warns about an "Unknown publisher", click **More info** → **Run anyway**, and allow the UAC prompt — the tool will start.
 
@@ -88,9 +88,25 @@ If you change settings, click the left button again; the existing shortcut keeps
 
 Hand the whole patch-tool folder along with your problem to an AI, and ask it to help you sort it out.
 
+## Showcase
+
+All captured in 65:24 XPan aspect ratio.
+
+![Showcase 1](assets/showcase_01.jpg)
+
+![Showcase 2](assets/showcase_02.jpg)
+
+![Showcase 3](assets/showcase_03.jpg)
+
+![Showcase 4](assets/showcase_04.jpg)
+
+![Showcase 5](assets/showcase_05.jpg)
+
+![Showcase 6](assets/showcase_06.jpg)
+
 ## License
 
-This project is open-sourced under **GPL-3.0**: you're free to use, modify and distribute it; but if you distribute a modified version, you must also open-source it under GPL-3.0 and include the source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The source is in this repository, and also in `nophenia_display_patch_v1.53_source.zip` on the Releases page.
+This project is open-sourced under **GPL-3.0**: you're free to use, modify and distribute it; but if you distribute a modified version, you must also open-source it under GPL-3.0 and include the source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The source is in this repository, and also in `nophenia_display_patch_v1.54_source.zip` on the Releases page.
 
 ## Notes from 大肥鱼:
 

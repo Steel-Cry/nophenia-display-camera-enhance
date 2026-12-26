@@ -2,7 +2,7 @@
 
 > 仓库首页 / 项目介绍见 [README.md](README.md)（中文，作者手写；English: [README.en.md](README.en.md)）；本文件是**开发 / 构建 / 改法 / 许可**的详细说明。
 > 非官方粉丝补丁。只支持 **nophenia v1.03（Steam 版）**，不包含原版游戏文件。
-> 当前版本 **v1.53** · Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
+> 当前版本 **v1.54** · Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
 > 许可证：**GPL-3.0-or-later**（全文见 `LICENSE`；补充说明见 `NOTICE.md`）
 
 一个给 *nophenia* 做**宽屏/高分辨率** + **拍照模式增强**的小工具：读取原版 `nophenia.exe`，
@@ -55,9 +55,9 @@ nophenia-display-patch/
 │   ├─ 说明.txt
 │   ├─ pck_build.py / extract_pck.py / README.md   （可选：纯脚本重建 PCK）
 │   └─ README.md
-├─ assets/                  mascot.png（100px 宽像素立绘）、appicon.png、app.ico、screenshot_train_station.jpg（README 游戏截图）
+├─ assets/                  mascot.png（100px 宽像素立绘）、appicon.png、app.ico、screenshot_train_station.jpg（README 游戏截图）、showcase_01~06.jpg（效果展示）
 ├─ lang/                    zh.txt / en.txt（界面语言）
-├─ art/                     mascot_source.png（透明底原图，元宝 AI 生成）+ make_assets.py
+├─ art/                     mascot_source.png（绿幕底原图，豆包 AI 生成）+ make_assets.py（chroma key 抠绿幕 → 像素化）
 └─ dist/                    构建产物（build.ps1 生成，不随源码提交）
 ```
 
@@ -117,7 +117,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
   `string.Format(Tr("…{0}…"), …)`。
 - **改游戏侧行为**：`mod\*.gd`（或 `pause_menu.tscn`）→ 重跑 `build.ps1`（payload 打进新 exe）→ 用新工具重新「生成并启动增强版游戏」。
   如果新增/改名 payload 文件，要同步 `PatchEngine.PayloadPaths / PayloadResNames / RemovedPaths` 和 `build.ps1` 的 `/resource:` 行。
-- **改立绘 / 图标**：把透明底新图放 `art\mascot_source.png`，`pip install pillow numpy` 后运行 `python art\make_assets.py`
+- **改立绘 / 图标**：把**绿幕底**新图放 `art\mascot_source.png`，`pip install pillow numpy` 后运行 `python art\make_assets.py`（脚本会 chroma key 抠掉绿色、抑制绿边、抹掉右下角水印，再像素化）
   （重新生成 `assets\mascot.png`、`assets\appicon.png`、`assets\app.ico`）；或直接替换 `assets\` 里的文件
   （`mascot.png` 100px 宽、`appicon.png` 256×256、`app.ico` 多尺寸）。
 - **纯脚本重建增强版 exe**（不用 Windows 工具）：见 `mod\README.md`（Python 3 标准库 + 原版 exe）。
@@ -138,17 +138,16 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 来源说明（详见 `NOTICE.md`）：
 
 - `mod/` 的游戏脚本改自 nophenia 原版脚本，**原版脚本版权归 nophenia 原作者**；本项目只对新增 / 改写的部分主张 GPL。
-- `art/mascot_source.png` 是 **元宝 AI 生成**的透明底图；`assets/mascot.png`（100px 宽、5-bit 色深 + Bayer 抖动、4× 放大）
-  与 `assets/appicon.png` / `app.ico`（头部裁切、36×36 格、24 色）由 `art/make_assets.py` 处理得到。AI 素材版权状态不明确，仅作本粉丝项目界面装饰，不在 GPL 授权范围内。
+- `art/mascot_source.png` 是 **豆包 AI 生成**的绿幕底图；`art/make_assets.py` 先 chroma key 抠掉绿幕（含绿边抑制、抹水印），再生成 `assets/mascot.png`（100px 宽、5-bit 色深 + Bayer 抖动、4× 放大）与 `assets/appicon.png` / `app.ico`（头部裁切、36×36 格、24 色）。AI 素材版权状态不明确，仅作本粉丝项目界面装饰，不在 GPL 授权范围内。
 - 本项目**非官方**、与 nophenia 原作者无关；**不包含也不分发原版游戏文件**（只支持正版 v1.03 Steam 版）。
-- 早期立绘曾用豆包 AI 生成，未进入本源码包。
+- 此前版本曾用元宝 AI 的透明底立绘（已替换）。
 - 工具会写 `%APPDATA%\nophenia\`（设置/截图）与游戏目录（生成 `nophenia_mod.exe`、快捷方式），需要管理员权限（见 `src/app.manifest`）。
 
 ## 致谢 / 来源
 
 - 原版游戏：nophenia（Steam v1.03）
 - 工具 & 补丁：@Steel_Cry & DeepSeek-V4.1-Flash-1214
-- 立绘原图：豆包AI 元宝 AI；立绘 / 图标的像素化处理：本项目 `art/make_assets.py`
+- 立绘原图：豆包AI（绿幕底）；抠图 / 像素化处理：本项目 `art/make_assets.py`
 - 解包 / 重打包：基于 Godot 4.7.2 PCK v4 公开格式（`mod/pck_build.py`、`mod/extract_pck.py`）
 
 ---

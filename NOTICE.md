@@ -14,8 +14,8 @@ Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
   是在 **nophenia 原版游戏脚本** 基础上修改而来，原版脚本的版权归 nophenia 原作者所有。
   本项目作者只对自己新增 / 改写的部分主张 GPL 授权。再分发这些修改版脚本前，请自行确认对原版
   素材/代码的使用是否合适。
-- **美术素材**：`art/mascot_source.png` 为 **元宝 AI 生成**的图片；`assets/mascot.png`、`assets/appicon.png`、
-  `assets/app.ico` 由 `art/make_assets.py` 在上述图片基础上处理得到。AI 生成内容的版权 / 授权状态不明确，
+- **美术素材**：`art/mascot_source.png` 为 **豆包 AI 生成**的绿幕底图片；`art/make_assets.py` 先 chroma key 抠掉绿幕（含绿边抑制、抹水印），
+  再生成 `assets/mascot.png`、`assets/appicon.png`、`assets/app.ico`。AI 生成内容的版权 / 授权状态不明确，
   本项目仅作粉丝作品的界面装饰使用，**不在 GPL 授权范围内**；如需复用请自行判断。
 - 原版游戏本体（nophenia）及其一切资源均归原作者 / 发行方所有；本项目**不包含也不分发**原版游戏文件。
 

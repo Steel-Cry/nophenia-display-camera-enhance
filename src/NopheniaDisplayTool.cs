@@ -171,7 +171,7 @@ namespace NopheniaDisplayTool
         static readonly string[] PayloadResNames = { "payload_global_config.gd", "payload_global_game.gd", "payload_pause_menu.tscn", "payload_freecam.gd" };
         static readonly string[] RemovedPaths = { "gdscript/global_config.gd.remap", "gdscript/global_game.gd.remap", "gdscript/freecam.gd.remap" };
         const string ModExeName = "nophenia_mod.exe";
-        public const string Version = "1.53";
+        public const string Version = "1.54";
         public const string OrigV103Sha256 = "F61B0C7F65413A765ECC464EC9537DFCC1C3B3ED9ADD9E5D5934D58F56970108";
         public const long OrigV103Size = 639435608;
 

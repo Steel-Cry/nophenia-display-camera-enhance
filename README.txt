@@ -1,6 +1,6 @@
 本文档由 DeepSeek-V4.1-Flash-1214 生成
 ================================================================
- nophenia 宽屏补丁 & 拍照模式增强工具   (v1.53 · for nophenia v1.03 Steam版)
+ nophenia 宽屏补丁 & 拍照模式增强工具   (v1.54 · for nophenia v1.03 Steam版)
 ================================================================
 
 把游戏从「内部 640×480 渲染再放大」改成按屏幕原生像素渲染；
@@ -16,8 +16,8 @@
   source\                    改过的脚本 / 场景源码（供审查）
   ready-to-play\             现成可玩的增强版副本（跳过生成，直接玩）
   lang\                      界面语言文件（zh.txt 中文 / en.txt English；可自行添加别的语言）
-  assets\                    小狼娘立绘（mascot.png，透明底、像素风；原图元宝AI生成）与程序图标（appicon.png / app.ico，立绘头部像素化）
-  nophenia_display_patch_v1.53_source.zip   源码包（GPL-3.0 许可；工具/游戏脚本/素材/构建说明，解压后看 README-dev.md）
+  assets\                    小狼娘立绘（mascot.png，透明底、像素风；原图豆包AI生成，绿幕抠图）与程序图标（appicon.png / app.ico，立绘头部像素化）
+  nophenia_display_patch_v1.54_source.zip   源码包（GPL-3.0 许可；工具/游戏脚本/素材/构建说明，解压后看 README-dev.md）
 
 【怎么用】
   1) 双击 NopheniaDisplayPatch.exe。
@@ -43,7 +43,7 @@
   · 注意：Steam 里的「开始游戏」启动的还是原版 nophenia.exe。
 
 【立绘 / 图标】
-  · 左下角的小狼娘立绘（透明底，悬停显示「小狼娘，由DeepSeek扮演」）：原图元宝AI生成（透明底），
+  · 左下角的小狼娘立绘（透明底，悬停显示「小狼娘，由DeepSeek扮演」）：原图豆包AI生成（绿幕底，抠图去除背景），
     再经本补丁做像素风处理（缩到 100 像素宽、5-bit 色深 + Bayer 抖动、放大保持像素感），贴近原版游戏画面。
   · patch.exe 的程序图标 / 窗口图标：从这张立绘裁下头部，再像素化（36×36 格、24 色）做成像素头像，
     风格对齐原版游戏的像素图标（不是照搬原版图标）。
@@ -140,7 +140,7 @@
 
 【源码 / 开源】
   · 本补丁源码以 GPL-3.0 许可开源（传染性：改后分发也必须以 GPL-3.0 开源）：见发布目录的
-    nophenia_display_patch_v1.53_source.zip
+    nophenia_display_patch_v1.54_source.zip
     （或 opensource\nophenia-display-patch\）。
   · 源码包含：工具 C# 源码（src\）、游戏侧脚本（mod\）、立绘/图标素材与生成脚本（art\）、
     语言文件（lang\）、一键构建脚本 build.ps1、开发说明 README-dev.md 与 CHANGELOG.md。
