@@ -54,7 +54,7 @@
 
 准备好Steam版 V1.03 《nophenia》文件后，前往 [Releases](../../releases) 页面下载 `nophenia_display_patch_v1.52_publish.zip`，解压后双击 `NopheniaDisplayPatch.exe`。
 
-警告“未知发布者”先点**“更多信息”**再点**“仍要运行”**，并放行UAC，即可运行补丁工具。
+警告“未知发布者”先点“**更多信息**”再点“**仍要运行”**，并放行UAC，即可运行补丁工具。
 
 如需卸载，只要删掉补丁工具和增强版游戏 `nophenia_mod.exe` 即可。
 
