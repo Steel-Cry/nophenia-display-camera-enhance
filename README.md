@@ -1,6 +1,6 @@
 # 《nophenia》 宽屏补丁 & 拍照模式增强工具  
 
- (v1.56 · for nophenia v1.03 Steam版)
+ (v1.57 · for nophenia v1.03 Steam版)
 
 **简体中文** ｜ [English](README.en.md)
 
@@ -30,15 +30,21 @@
 
 新增相机滚转轴控制，可以使用倾斜构图的技巧。
 
-新增缓慢移动相机功能，按住 shift 即可微调构图。
+新增缓慢移动相机功能，按住 shift 即可微调构图；按住 ctrl 则是原版速度，可以快速移动相机。
 
 新增曝光补偿功能，通过调整游戏内光照值改变曝光（也可以当夜视药水用）。
 
 还支持焦距实时显示 / 自定义换算，让你在游戏中使用自己现实拥有的相机。
 
+新增隐藏相机UI的功能，拍照时按 B 即可一键隐藏/显示，构图的时候画面更干净。
+
 ### 3.跳关（可能引发一些BUG）
 
 通过调用《nophenia》开发者遗留的调试入口，可以从指定的场景开始游戏。
+
+### 4.兼容装过 mod 的游戏
+
+用 GodotModLoader 装过 mod 的《nophenia》也能用，比如多人、手机菜单跳关这些；选那份装过 mod 的 `nophenia.exe` 就行，设置和截图会跟着 mod 的用户目录走。
 
 ## 重要特性：
 
@@ -52,7 +58,7 @@
 
 ## 下载 / 安装 / 卸载：
 
-准备好Steam版 V1.03 《nophenia》文件后，前往 [Releases](../../releases) 页面下载 `nophenia_display_patch_v1.56_publish.zip`，解压后双击 `NopheniaDisplayPatch.exe`。
+准备好Steam版 V1.03 《nophenia》文件后，前往 [Releases](../../releases) 页面下载 `nophenia_display_patch_v1.57_publish.zip`，解压后双击 `NopheniaDisplayPatch.exe`。
 
 警告“未知发布者”先点“**更多信息**”再点“**仍要运行**”，并放行UAC，即可运行补丁工具。
 
@@ -88,7 +94,13 @@
 
 修改设置之后要再点一下左边那个按钮，旧的快捷方式可以继续使用。
 
-### 4.遇到问题
+### 4.用 mod 版游戏
+
+如果游戏是用 GodotModLoader 装的 mod，点“浏览…”选那份装过 mod 的 `nophenia.exe` 就行，工具会认出来，生成、启动、快捷方式都照旧。
+
+设置和截图会跟着 mod 的用户目录走（比如 `%APPDATA%\nophenia_mp`），不会动原版那份。
+
+### 5.遇到问题
 
 将整个补丁工具文件和你遇到的问题交给AI，请AI大人帮忙解决。
 
@@ -112,7 +124,7 @@
 
 ## 许可证
 
-本项目以 **GPL-3.0** 许可开源：可以自由使用、修改、分发；但把修改后的版本分发出去时，请同样以 GPL-3.0 开源并附上源码。详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md)。源码在本仓库，也可从 Releases 的 `nophenia_display_patch_v1.56_source.zip` 下载。
+本项目以 **GPL-3.0** 许可开源：可以自由使用、修改、分发；但把修改后的版本分发出去时，请同样以 GPL-3.0 开源并附上源码。详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md)。源码在本仓库，也可从 Releases 的 `nophenia_display_patch_v1.57_source.zip` 下载。
 
 ## 大肥鱼写的说明：
 

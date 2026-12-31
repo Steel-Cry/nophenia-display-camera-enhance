@@ -1,6 +1,6 @@
 # 《nophenia》 Widescreen Patch & Photo Mode Enhancer
 
- (v1.56 · for nophenia v1.03 Steam)
+ (v1.57 · for nophenia v1.03 Steam)
 
 [简体中文](README.md) ｜ **English**
 
@@ -30,15 +30,21 @@ You can also add on-screen photo guides, including rule-of-thirds lines and a le
 
 Adds camera roll control, so you can try tilted compositions.
 
-Adds slow camera movement — hold Shift to fine-tune your framing.
+Adds slow camera movement — hold Shift to fine-tune your framing; hold Ctrl for the original fast camera speed.
 
 Adds exposure compensation: it changes exposure by adjusting the in-game light value (it also works as a night-vision potion).
 
 Also supports real-time focal length display / custom conversion, so you can use the camera you actually own in-game.
 
+Adds a camera-UI toggle — press B in photo mode to hide/show the camera UI and get a cleaner frame.
+
 ### 3. Stage skip (may cause some bugs)
 
 Using the debug entry points the *nophenia* developers left behind, you can start the game from a chosen scene.
+
+### 4. Works with modded games
+
+Modded *nophenia* copies using GodotModLoader work too — for example multiplayer or the phone-menu teleport mod. Just pick that modded `nophenia.exe`, and settings/screenshots will follow the mod's user folder.
 
 ## Important notes
 
@@ -50,7 +56,7 @@ Using the debug entry points the *nophenia* developers left behind, you can star
 
 ## Download / Install / Uninstall
 
-With your Steam copy of *nophenia* v1.03 ready, go to the [Releases](../../releases) page and download `nophenia_display_patch_v1.56_publish.zip`. Unzip it and double-click `NopheniaDisplayPatch.exe`.
+With your Steam copy of *nophenia* v1.03 ready, go to the [Releases](../../releases) page and download `nophenia_display_patch_v1.57_publish.zip`. Unzip it and double-click `NopheniaDisplayPatch.exe`.
 
 If Windows warns about an "Unknown publisher", click **More info** → **Run anyway**, and allow the UAC prompt — the tool will start.
 
@@ -84,7 +90,13 @@ After you quit the game, remember to click the middle button; from then on you c
 
 If you change settings, click the left button again; the existing shortcut keeps working.
 
-### 4. If you run into a problem
+### 4. Using a modded game
+
+If your game was modded with GodotModLoader, click "Browse…" and pick that modded `nophenia.exe`. The tool will recognise it, and generating, launching, and creating a shortcut all work as usual.
+
+Settings and screenshots go to the mod's user folder (for example `%APPDATA%\nophenia_mp`) and won't touch the original's folder.
+
+### 5. If you run into a problem
 
 Hand the whole patch-tool folder along with your problem to an AI, and ask it to help you sort it out.
 
@@ -106,7 +118,7 @@ All captured in 65:24 XPan aspect ratio.
 
 ## License
 
-This project is open-sourced under **GPL-3.0**: you're free to use, modify and distribute it; but if you distribute a modified version, you must also open-source it under GPL-3.0 and include the source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The source is in this repository, and also in `nophenia_display_patch_v1.56_source.zip` on the Releases page.
+This project is open-sourced under **GPL-3.0**: you're free to use, modify and distribute it; but if you distribute a modified version, you must also open-source it under GPL-3.0 and include the source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The source is in this repository, and also in `nophenia_display_patch_v1.57_source.zip` on the Releases page.
 
 ## Notes from 大肥鱼:
 

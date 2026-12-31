@@ -47,6 +47,7 @@ nophenia.exe路径=nophenia.exe path
 相机滚转轴控制（Z / C / X）=Camera roll control (Z / C / X)
 启用曝光补偿（; / '，即分号和引号）=Enable exposure compensation (; / ', semicolon & apostrophe)
 缓慢移动相机（Shift）=Slow camera movement (Shift)
+隐藏/显示相机UI（B）=Hide/show camera UI (B)
 键位提示拓展=Extended key hints
 画幅设置=Aspect ratio
 拍照模式下可以按【 / 】在已选定的画幅间切换=In photo mode press 【 / 】 to cycle through the selected aspect ratios

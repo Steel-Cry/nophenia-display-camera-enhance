@@ -16,6 +16,7 @@ var _d = false
 var _q = false
 var _e = false
 var _shift = false
+var _slow = false
 var _alt = false
 var _cd_filter: bool = false
 func _ready() -> void:
@@ -44,6 +45,7 @@ func _input(event):
  _q = Input.is_action_pressed("down_photo_mode")
  _e = Input.is_action_pressed("up_photo_mode")
  _shift = Input.is_action_pressed("run_freecam")
+ _slow = game._camera_enhance and Input.is_key_pressed(KEY_SHIFT)
  if Input.is_action_just_pressed("reset_freecam"):
   if self.fov != 55:
    audio.play_snd_spatial(game.loadres("swish"), self.global_position, 8.0, -1.0, 0.3)
@@ -66,7 +68,7 @@ func _input(event):
   _handle_hint_idle()
 func _handle_hint_idle():
  %freecam_idle_timer.start()
- if ! config.cam_hide_ui: %photo_mode_layer.show()
+ if ! game._photo_hud_manual_hidden and (! config.cam_hide_ui or game._photo_hud_force_visible): %photo_mode_layer.show()
 func _physics_process(delta: float) -> void:
  _update_movement(delta)
  _handle_joypad_camera_rotation(delta)
@@ -77,8 +79,8 @@ func _update_movement(delta):
   (_d as float) - (_a as float),
   (_e as float) - (_q as float),
   (_s as float) - (_w as float))
- if _shift:
-  # 静步: hold Shift -> slow movement, no inertia (stops instantly)
+ if _slow:
+  # Slow Move (enhancement on): hold Shift -> slow movement, no inertia (stops instantly)
   _velocity = Vector3.ZERO
   if _direction != Vector3.ZERO:
    var _sd: Vector3 = _direction.normalized()
@@ -91,6 +93,7 @@ func _update_movement(delta):
   return
  var offset = _direction * _acceleration * config.cam_vel_mul * delta + _velocity.normalized() * _deceleration * config.cam_vel_mul * delta
  var speed_multi = 1
+ if _shift: speed_multi *= SHIFT_MULTIPLIER
  if _alt: speed_multi *= ALT_MULTIPLIER
  if _direction == Vector3.ZERO and offset.length_squared() > _velocity.length_squared(): _velocity = Vector3.ZERO
  else:

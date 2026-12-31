@@ -50,6 +50,8 @@ var _exp_applied: float = 0.0
 var _photo_exp_hints: Node = null
 var _photo_exp_key_nodes: Array = []
 var _photo_zoom_key_node: Control = null
+var _photo_hud_manual_hidden: bool = false
+var _photo_hud_force_visible: bool = false
 var _start_stage: String = ""
 var _start_stage_wait: float = 0.0
 var _overlay_scan_t: float = 0.0
@@ -759,7 +761,7 @@ func _ensure_topright_hints() -> void:
  if _layer == null: return
  var _scene: PackedScene = load("res://resource/control_hint.tscn")
  if _scene == null: return
- for _def in [["photo_exposure_down", KEY_SEMICOLON], ["photo_exposure_up", KEY_APOSTROPHE], ["photo_wheel_zoom", KEY_F13]]:
+ for _def in [["photo_exposure_down", KEY_SEMICOLON], ["photo_exposure_up", KEY_APOSTROPHE], ["photo_wheel_zoom", KEY_F13], ["photo_slow_move", KEY_SHIFT], ["photo_fast_move", KEY_CTRL], ["photo_toggle_hud", KEY_B]]:
   if ! InputMap.has_action(_def[0]):
    InputMap.add_action(_def[0])
    var _ev := InputEventKey.new()
@@ -767,7 +769,7 @@ func _ensure_topright_hints() -> void:
    _ev.physical_keycode = _def[1]
    InputMap.action_add_event(_def[0], _ev)
  # R : Reset Zoom
- var _rrow: HBoxContainer = _make_tr_row("photo_reset_camera_hint", 160.0, "Reset Zoom")
+ var _rrow: HBoxContainer = _make_tr_row("photo_reset_camera_hint", 208.0, "Reset Zoom")
  var _hr: Control = _scene.instantiate()
  _hr.name = "hint_reset_camera"
  _hr.set("_input_action", "reset_freecam")
@@ -788,16 +790,30 @@ func _ensure_topright_hints() -> void:
  var _srow: HBoxContainer = _make_tr_row("photo_slowmove_hints", 64.0, "Slow Move")
  var _hs: Control = _scene.instantiate()
  _hs.name = "hint_slow_move"
- _hs.set("_input_action", "run_freecam")
+ _hs.set("_input_action", "photo_slow_move")
  _srow.add_child(_hs)
  _layer.add_child(_srow)
+ # Fast Move : Ctrl
+ var _frow: HBoxContainer = _make_tr_row("photo_fastmove_hints", 112.0, "Fast Move")
+ var _hf: Control = _scene.instantiate()
+ _hf.name = "hint_fast_move"
+ _hf.set("_input_action", "photo_fast_move")
+ _frow.add_child(_hf)
+ _layer.add_child(_frow)
  # Zoom : wheel
- var _zrow: HBoxContainer = _make_tr_row("photo_zoom_hints", 112.0, "Zoom")
+ var _zrow: HBoxContainer = _make_tr_row("photo_zoom_hints", 160.0, "Zoom")
  var _hz: Control = _scene.instantiate()
  _hz.name = "hint_wheel_zoom"
  _hz.set("_input_action", "photo_wheel_zoom")
  _zrow.add_child(_hz)
  _layer.add_child(_zrow)
+ # Hide UI : B (temporary HUD toggle; enhancement switch must be on)
+ var _brow: HBoxContainer = _make_tr_row("photo_hideui_hint", 256.0, "Hide UI")
+ var _hb: Control = _scene.instantiate()
+ _hb.name = "hint_hide_ui"
+ _hb.set("_input_action", "photo_toggle_hud")
+ _brow.add_child(_hb)
+ _layer.add_child(_brow)
  _photo_exp_hints = _erow
  _photo_exp_key_nodes = [_hd, _hu]
  _photo_zoom_key_node = _hz
@@ -827,6 +843,8 @@ func _update_photo_aspect_hint() -> void:
  if _photo_aspect_hint_label != null and is_instance_valid(_photo_aspect_hint_label):
   _photo_aspect_hint_label.text = "Aspect  " + config.render_aspect
 func _photo_enter() -> void:
+ _photo_hud_manual_hidden = false
+ _photo_hud_force_visible = false
  if _game_aspects:
   _photo_aspect_restore = ""
  else:
@@ -837,6 +855,11 @@ func _photo_enter() -> void:
   _photo_aspect_idx = 0
  _update_photo_aspect_hint()
 func _photo_leave() -> void:
+ _photo_hud_manual_hidden = false
+ _photo_hud_force_visible = false
+ var _pl: Node = get_tree().root.find_child("photo_mode_layer", true, false)
+ if _pl == null and nia != null and is_instance_valid(nia): _pl = nia.get_node_or_null("%photo_mode_layer")
+ if _pl != null: (_pl as CanvasLayer).hide()
  if ! _game_aspects and _photo_aspect_restore != "" and config.render_aspect != _photo_aspect_restore:
   config.render_aspect = _photo_aspect_restore
   _apply_render_mode()
@@ -848,6 +871,22 @@ func _photo_idle_reset() -> void:
  var _fcn: Node = nia.get_node_or_null("%freecam")
  if _fcn != null and _fcn.has_method("_handle_hint_idle"):
   _fcn.call("_handle_hint_idle")
+
+func _toggle_photo_hud() -> void:
+ if nia == null or ! is_instance_valid(nia) or ! nia.is_freecam: return
+ var _layer: Node = get_tree().root.find_child("photo_mode_layer", true, false)
+ if _layer == null: _layer = nia.get_node_or_null("%photo_mode_layer")
+ if _layer == null: return
+ var _cl: CanvasLayer = _layer as CanvasLayer
+ if _cl == null: return
+ if _cl.visible:
+  _photo_hud_manual_hidden = true
+  _cl.hide()
+ else:
+  _photo_hud_manual_hidden = false
+  _photo_hud_force_visible = true
+  _cl.show()
+  _photo_idle_reset()
 func _fit_screen_filters() -> void:
  var _w: float = 480.0 * _get_render_aspect()
  var _sx: float = (_w + 16.0) / 200.0
@@ -1130,6 +1169,8 @@ func _process(delta: float) -> void:
   return
  if ! _camera_enhance:
   return
+ if InputMap.has_action("photo_toggle_hud") and Input.is_action_just_pressed("photo_toggle_hud"):
+  _toggle_photo_hud()
  if InputMap.has_action("photo_aspect_prev") and Input.is_action_just_pressed("photo_aspect_prev"):
   _cycle_aspect(-1)
  if InputMap.has_action("photo_aspect_next") and Input.is_action_just_pressed("photo_aspect_next"):
@@ -1147,7 +1188,7 @@ func _process(delta: float) -> void:
  if Input.is_key_pressed(KEY_Z): _dir += 1.0
  if Input.is_key_pressed(KEY_C): _dir -= 1.0
  if _dir != 0.0:
-  var _spd: float = 45.0 if Input.is_action_pressed("run_freecam") else 90.0
+  var _spd: float = 45.0 if Input.is_key_pressed(KEY_SHIFT) else 90.0
   _fc.rotate_object_local(Vector3(0.0, 0.0, 1.0), deg_to_rad(_dir * _spd * delta))
   _photo_idle_reset()
  if Input.is_key_pressed(KEY_X):
@@ -1155,7 +1196,7 @@ func _process(delta: float) -> void:
   _photo_idle_reset()
  if Input.is_action_just_pressed("reset_freecam"):
   _photo_idle_reset()
- if Input.is_action_pressed("run_freecam") and ! _photo_shot_busy:
+ if Input.is_key_pressed(KEY_SHIFT) and ! _photo_shot_busy:
   _photo_idle_reset()
  if is_instance_valid(_photo_level_node):
   _photo_level_node.queue_redraw()
@@ -1268,7 +1309,7 @@ func _align_right_hint_rows() -> void:
  var _lasts: Array = []
  var _pvs: Array = []
  var _pads: Array = []
- for _rn in ["photo_exposure_hints", "photo_slowmove_hints", "photo_zoom_hints", "photo_reset_camera_hint"]:
+ for _rn in ["photo_exposure_hints", "photo_slowmove_hints", "photo_fastmove_hints", "photo_zoom_hints", "photo_reset_camera_hint", "photo_hideui_hint"]:
   var _r: Control = _layer.get_node_or_null(_rn) as Control
   if _r == null: continue
   var _last: Control = null

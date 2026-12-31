@@ -2,7 +2,7 @@
 
 > 仓库首页 / 项目介绍见 [README.md](README.md)（中文，作者手写；English: [README.en.md](README.en.md)）；本文件是**开发 / 构建 / 改法 / 许可**的详细说明。
 > 非官方粉丝补丁。只支持 **nophenia v1.03（Steam 版）**，不包含原版游戏文件。
-> 当前版本 **v1.56** · Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
+> 当前版本 **v1.57** · Copyright (c) 2026 Steel_Cry & DeepSeek-V4.1-Flash-1214
 > 许可证：**GPL-3.0-or-later**（全文见 `LICENSE`；补充说明见 `NOTICE.md`）
 
 一个给 *nophenia* 做**宽屏/高分辨率** + **拍照模式增强**的小工具：读取原版 `nophenia.exe`，
@@ -20,7 +20,7 @@
 
 **拍照模式增强**（默认关闭，可整套开关）
 
-- 自由相机：WASD 移动 + 鼠标视角 + Q/E 升降 + Shift 慢速 + Z/C/X 滚转（Shift 更慢）+ R 重置焦距；
+- 自由相机：WASD 移动 + 鼠标视角 + Q/E 升降 + Shift / Ctrl 加速（原版 2.5×；增强开着时 Shift = Slow Move 慢速、Ctrl 仍加速，增强关着时两者都加速）+ Z/C/X 滚转（Shift 更慢）+ R 重置焦距 + B 切换 HUD 显示（增强开着才有效）；
 - 曝光补偿 EV：`;` / `'`（±4 EV，1/3 档），可选「退出拍照模式时保持曝光补偿效果」；
 - 拍照模式内 `【 / 】`（方括号）在画幅间切换；可选允许拍照模式外切换；
 - 取景辅助：三分线、水平仪；右下角焦距显示（等效 135：对角线 / 水平 / 垂直）+ 换算系数（APSC 1.5、4433 0.8）；

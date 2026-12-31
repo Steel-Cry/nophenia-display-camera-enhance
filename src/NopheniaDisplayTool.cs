@@ -171,7 +171,7 @@ namespace NopheniaDisplayTool
         static readonly string[] PayloadResNames = { "payload_global_config.gd", "payload_global_game.gd", "payload_pause_menu.tscn", "payload_freecam.gd" };
         static readonly string[] RemovedPaths = { "gdscript/global_config.gd.remap", "gdscript/global_game.gd.remap", "gdscript/freecam.gd.remap" };
         const string ModExeName = "nophenia_mod.exe";
-        public const string Version = "1.56";
+        public const string Version = "1.57";
         public const string OrigV103Sha256 = "F61B0C7F65413A765ECC464EC9537DFCC1C3B3ED9ADD9E5D5934D58F56970108";
         public const long OrigV103Size = 639435608;
         public const string OrigV103PckSha256 = "0a3c6c3b1261f1c714756be48c5cfb5525a0f4503445ca2e30b870a95f97db99";
@@ -845,7 +845,7 @@ namespace NopheniaDisplayTool
         }
     }
 
-﻿    // ------------------------------------------------------------------ UI (WPF, Windows XP "Luna" look)
+    // ------------------------------------------------------------------ UI (WPF, Windows XP "Luna" look)
 
     public class MainWindow : Window
     {
@@ -1490,6 +1490,8 @@ namespace NopheniaDisplayTool
             var slowRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
             var cbSlowFixed = new CheckBox { Content = "缓慢移动相机（Shift）", IsChecked = true, IsEnabled = false, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 16, 0) };
             slowRow.Children.Add(cbSlowFixed);
+            var cbHudFixed = new CheckBox { Content = "隐藏/显示相机UI（B）", IsChecked = true, IsEnabled = false, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 16, 0) };
+            slowRow.Children.Add(cbHudFixed);
             _photoBody.Children.Add(slowRow);
             var hintRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
             var cbHintFixed = new CheckBox { Content = "键位提示拓展", IsChecked = true, IsEnabled = false, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 16, 0) };

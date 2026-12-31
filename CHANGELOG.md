@@ -1,5 +1,17 @@
 # 更新要点（CHANGELOG）
 
+## v1.57
+- 修：「Slow Move（Shift 慢速）」现在受「启用拍照模式增强」总开关控制：
+  - 总开关开：Shift = Slow Move（1/4 速、无惯性、Q/E 再 ×0.5），Ctrl = 原版 2.5× 加速；
+  - 总开关关：恢复原版拍照相机，Shift 和 Ctrl 都是 2.5× 加速（Slow Move 不生效）。
+- 只有按住 Shift（Slow Move）时才会让滚转变慢、HUD 保持显示；按住 Ctrl 加速不会误触发这些。
+- 原版 Shift / Ctrl 都是加速；本次只把 Shift 在开启拍照模式增强时让给 Slow Move，Ctrl 保持原版加速。
+- HUD 右上角补上「**Fast Move [Ctrl]**」提示（与「Slow Move [Shift]」并排，下面依次是 Zoom / Reset Zoom）；Ctrl 加速不再是没有提示的隐藏键。
+- 新增按键 **B**：拍照模式里切换 HUD 显示/隐藏（HUD 右上角有 `Hide UI [B]` 提示）；隐藏后移动、滚转、调曝光等都不会把 HUD 弹回来，再按 B 显示（显示后 3 秒不动仍会自动隐藏）。B 只在「启用拍照模式增强」总开关打开时有效；即使原版设置里开了「拍照时隐藏界面」，按 B 也能临时显示 HUD（退出拍照模式后原设置照旧，退出时 HUD 会被隐藏）。
+- 工具「拍照模式增强工具」页新增一条灰色假开关「隐藏/显示相机UI（B）」，与「缓慢移动相机（Shift）」同一行（不额外占行，避免把底部说明框挤出窗口；实际切换由游戏内 B 键完成，中英文同步）。
+- 修：拍照模式 HUD 的键帽联动——Slow Move 的键帽现在只由 Shift 触发，Fast Move 的键帽只由 Ctrl 触发；按 Ctrl 不会再同时点亮 Shift 键帽（两者之前共用 `run_freecam` 的按下状态）。
+- 仅游戏侧 `freecam.gd` / `global_game.gd` 有行为变化；工具界面只在「拍照模式增强工具」页多了一条 B 的假开关说明，其它功能与发布包结构不变（版本号 v1.57）。
+
 ## v1.56
 - 工具支持 **mod 环境**（配合 mod manager / GodotModLoader 装的 mod，例如多人、传送菜单等）：
   - 点「浏览…」可以选**装过 mod 的 `nophenia.exe`**（mod 管理器改过图标、整文件 SHA-256 对不上的那份）。
