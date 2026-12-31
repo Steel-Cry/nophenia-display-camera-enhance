@@ -1,6 +1,6 @@
 本文档由 DeepSeek-V4.1-Flash-1214 生成
 ================================================================
- nophenia 宽屏补丁 & 拍照模式增强工具   (v1.54 · for nophenia v1.03 Steam版)
+ nophenia 宽屏补丁 & 拍照模式增强工具   (v1.56 · for nophenia v1.03 Steam版)
 ================================================================
 
 把游戏从「内部 640×480 渲染再放大」改成按屏幕原生像素渲染；
@@ -17,7 +17,7 @@
   ready-to-play\             现成可玩的增强版副本（跳过生成，直接玩）
   lang\                      界面语言文件（zh.txt 中文 / en.txt English；可自行添加别的语言）
   assets\                    小狼娘立绘（mascot.png，透明底、像素风；原图豆包AI生成，绿幕抠图）与程序图标（appicon.png / app.ico，立绘头部像素化）
-  nophenia_display_patch_v1.54_source.zip   源码包（GPL-3.0 许可；工具/游戏脚本/素材/构建说明，解压后看 README-dev.md）
+  nophenia_display_patch_v1.56_source.zip   源码包（GPL-3.0 许可；工具/游戏脚本/素材/构建说明，解压后看 README-dev.md）
 
 【怎么用】
   1) 双击 NopheniaDisplayPatch.exe。
@@ -140,7 +140,7 @@
 
 【源码 / 开源】
   · 本补丁源码以 GPL-3.0 许可开源（传染性：改后分发也必须以 GPL-3.0 开源）：见发布目录的
-    nophenia_display_patch_v1.54_source.zip
+    nophenia_display_patch_v1.56_source.zip
     （或 opensource\nophenia-display-patch\）。
   · 源码包含：工具 C# 源码（src\）、游戏侧脚本（mod\）、立绘/图标素材与生成脚本（art\）、
     语言文件（lang\）、一键构建脚本 build.ps1、开发说明 README-dev.md 与 CHANGELOG.md。

@@ -1,5 +1,19 @@
 # 更新要点（CHANGELOG）
 
+## v1.56
+- 工具支持 **mod 环境**（配合 mod manager / GodotModLoader 装的 mod，例如多人、传送菜单等）：
+  - 点「浏览…」可以选**装过 mod 的 `nophenia.exe`**（mod 管理器改过图标、整文件 SHA-256 对不上的那份）。
+  - 版本校验不再只认整文件 SHA-256：原版 exe 照旧；mod 版先比 **PCK 指纹**（PCK 区逐字节等于 v1.03 → 通过）；若 PCK 也被改过，则读 `project.binary` 的 `application/config/version`（须为 1.03），并核对补丁要替换的 4 个基础脚本仍是 v1.03 原版 → 通过；否则拒绝并说明原因。
+  - 检测到 exe 旁有 `override.cfg`（mod 环境）时：设置与截图目录按 `override.cfg` 的 `custom_user_dir_name` 走（如 `%APPDATA%\nophenia_mp`），界面会显示「已检测到 GodotModLoader 环境 · 设置写入：…」。
+  - 其余照旧：选好 mod 版 exe → 「生成并启动增强版游戏」→ 生成到 mod 目录（`nophenia_mod.exe`）并照常启动。
+- 版本/提示文案同步为：`游戏版本：v1.03 + GodotModLoader ✓（整体校验通过）` / `（最小校验通过）`、`请选择 nophenia.exe（原版 / GodotModLoader版本）`、`请先选择 nophenia.exe（原版 / GodotModLoader版本）`；英文 `lang/en.txt` 同步更新。
+- 修复：`lang/en.txt` 中若出现空行，读语言文件的循环会抛异常被吞掉，导致空行之后的英文词条全部不生效 → 解析器跳过空行，并清理了 en.txt 里的空行。
+
+## v1.55
+- 工具「拍照模式增强工具」页的假开关（打勾＋灰、不可点）补到 4 条：在「相机滚转轴控制（Z / C / X）」「启用曝光补偿（; / '，即分号和引号）」下面新增「缓慢移动相机（Shift）」「键位提示拓展」。
+- 画幅列表滚动框高度 110 → 90，给页面底部腾出余量。
+- 仅工具界面变化；游戏侧脚本与 `nophenia_mod.exe` 未改动（仍是 v1.54 那份）。
+
 ## v1.54
 - 换新立绘：豆包 AI 新出的**绿幕底**图。`art/make_assets.py` 改为 chroma key 抠绿幕（含绿边抑制、抹掉右下角水印）→ 重新生成 `assets/mascot.png`（100px 宽 dither 像素风）与 `appicon.png` / `app.ico`（头部 36×36 格 / 24 色，裁切微调为 (285,45,1005,765)）；`art/mascot_source.png` 换成新绿幕原图。
 - 拍照模式键位提示：

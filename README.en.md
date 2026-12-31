@@ -1,6 +1,6 @@
 # 《nophenia》 Widescreen Patch & Photo Mode Enhancer
 
- (v1.54 · for nophenia v1.03 Steam)
+ (v1.56 · for nophenia v1.03 Steam)
 
 [简体中文](README.md) ｜ **English**
 
@@ -50,7 +50,7 @@ Using the debug entry points the *nophenia* developers left behind, you can star
 
 ## Download / Install / Uninstall
 
-With your Steam copy of *nophenia* v1.03 ready, go to the [Releases](../../releases) page and download `nophenia_display_patch_v1.54_publish.zip`. Unzip it and double-click `NopheniaDisplayPatch.exe`.
+With your Steam copy of *nophenia* v1.03 ready, go to the [Releases](../../releases) page and download `nophenia_display_patch_v1.56_publish.zip`. Unzip it and double-click `NopheniaDisplayPatch.exe`.
 
 If Windows warns about an "Unknown publisher", click **More info** → **Run anyway**, and allow the UAC prompt — the tool will start.
 
@@ -106,7 +106,7 @@ All captured in 65:24 XPan aspect ratio.
 
 ## License
 
-This project is open-sourced under **GPL-3.0**: you're free to use, modify and distribute it; but if you distribute a modified version, you must also open-source it under GPL-3.0 and include the source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The source is in this repository, and also in `nophenia_display_patch_v1.54_source.zip` on the Releases page.
+This project is open-sourced under **GPL-3.0**: you're free to use, modify and distribute it; but if you distribute a modified version, you must also open-source it under GPL-3.0 and include the source. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The source is in this repository, and also in `nophenia_display_patch_v1.56_source.zip` on the Releases page.
 
 ## Notes from 大肥鱼:
 

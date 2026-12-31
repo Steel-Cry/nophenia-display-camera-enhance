@@ -171,9 +171,12 @@ namespace NopheniaDisplayTool
         static readonly string[] PayloadResNames = { "payload_global_config.gd", "payload_global_game.gd", "payload_pause_menu.tscn", "payload_freecam.gd" };
         static readonly string[] RemovedPaths = { "gdscript/global_config.gd.remap", "gdscript/global_game.gd.remap", "gdscript/freecam.gd.remap" };
         const string ModExeName = "nophenia_mod.exe";
-        public const string Version = "1.54";
+        public const string Version = "1.56";
         public const string OrigV103Sha256 = "F61B0C7F65413A765ECC464EC9537DFCC1C3B3ED9ADD9E5D5934D58F56970108";
         public const long OrigV103Size = 639435608;
+        public const string OrigV103PckSha256 = "0a3c6c3b1261f1c714756be48c5cfb5525a0f4503445ca2e30b870a95f97db99";
+        static readonly string[] BaseCheckPaths = { "gdscript/global_game.gd.remap", "gdscript/global_config.gd.remap", "gdscript/freecam.gd.remap", "resource/pause_menu.tscn" };
+        static readonly string[] BaseCheckMd5 = { "67b0e57a07101655c809bf33e3c319d7", "9c3f932dedb34c0f088a7a7a7528ce30", "5e3d7deced7271e4665e1f4acb9812d3", "d32a1fb2ae243df0d80d0f2d36fd2169" };
 
         // Returns "v1.03" only when the file is byte-identical to the supported original exe.
         public static string CheckOriginalExe(string path)
@@ -192,6 +195,191 @@ namespace NopheniaDisplayTool
             catch { return ""; }
         }
 
+        // ---- mod-aware helpers: PCK fingerprint / version marker / user dir ----
+
+        static string Sha256Hex(byte[] data, int offset, int count)
+        {
+            using (var sha = SHA256.Create())
+            {
+                byte[] h = sha.ComputeHash(data, offset, count);
+                return BitConverter.ToString(h).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        static string Md5Hex(byte[] data, int offset, int count)
+        {
+            using (var md5 = MD5.Create())
+            {
+                byte[] h = md5.ComputeHash(data, offset, count);
+                return BitConverter.ToString(h).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        static bool LocatePck(byte[] all, out long pckStart, out ulong pckSize)
+        {
+            pckStart = 0; pckSize = 0;
+            int len = all.Length;
+            if (len < 1024 * 1024) return false;
+            if (!(all[len - 4] == (byte)'G' && all[len - 3] == (byte)'D' && all[len - 2] == (byte)'P' && all[len - 1] == (byte)'C')) return false;
+            ulong ps = BitConverter.ToUInt64(all, len - 12);
+            long st = (long)len - 12 - (long)ps;
+            if (st < 0 || st > len - 104) return false;
+            if (!(all[st] == (byte)'G' && all[st + 1] == (byte)'D' && all[st + 2] == (byte)'P' && all[st + 3] == (byte)'C')) return false;
+            if (BitConverter.ToUInt32(all, (int)st + 4) != 4) return false;
+            pckStart = st; pckSize = ps; return true;
+        }
+
+        static Dictionary<string, PckEntry> PckDirectory(byte[] all, long pckStart, out ulong fileBase)
+        {
+            fileBase = 0;
+            var map = new Dictionary<string, PckEntry>();
+            ulong fb = BitConverter.ToUInt64(all, (int)pckStart + 24);
+            ulong dirOff = BitConverter.ToUInt64(all, (int)pckStart + 32);
+            int p = (int)(pckStart + (long)dirOff);
+            uint count = BitConverter.ToUInt32(all, p); p += 4;
+            if (count == 0 || count > 100000) return map;
+            for (uint i = 0; i < count; i++)
+            {
+                uint plen = BitConverter.ToUInt32(all, p); p += 4;
+                string path = Encoding.UTF8.GetString(all, p, (int)plen).TrimEnd('\0'); p += (int)plen;
+                var e = new PckEntry();
+                e.Path = path;
+                e.Ofs = BitConverter.ToUInt64(all, p); p += 8;
+                e.Size = BitConverter.ToUInt64(all, p); p += 8;
+                e.Md5 = new byte[16]; Array.Copy(all, p, e.Md5, 0, 16); p += 16;
+                e.Flags = BitConverter.ToUInt32(all, p); p += 4;
+                map[path] = e;
+            }
+            fileBase = fb;
+            return map;
+        }
+
+        static string ReadProjectVersion(byte[] all, long pckStart, ulong fileBase, Dictionary<string, PckEntry> map)
+        {
+            try
+            {
+                PckEntry e;
+                if (!map.TryGetValue("project.binary", out e)) return "";
+                long off = pckStart + (long)fileBase + (long)e.Ofs;
+                int sz = (int)e.Size;
+                if (off < 0 || off + sz > all.Length) return "";
+                byte[] pb = new byte[sz];
+                Array.Copy(all, off, pb, 0, sz);
+                byte[] key = Encoding.UTF8.GetBytes("application/config/version");
+                int k = -1;
+                for (int i = 0; i <= sz - key.Length; i++)
+                {
+                    bool eq = true;
+                    for (int j = 0; j < key.Length; j++) if (pb[i + j] != key[j]) { eq = false; break; }
+                    if (eq) { k = i; break; }
+                }
+                if (k < 0) return "";
+                int p = k + key.Length;
+                if (p + 4 > sz) return "";
+                uint v0 = BitConverter.ToUInt32(pb, p); p += 4;
+                uint vl;
+                if (v0 == 4)
+                {
+                    // variant type already read (String)
+                    vl = BitConverter.ToUInt32(pb, p); p += 4;
+                }
+                else
+                {
+                    // v0 = size of the value block (type + length + bytes)
+                    if (p + 8 > sz) return "";
+                    uint typ = BitConverter.ToUInt32(pb, p); p += 4;
+                    if (typ != 4) return "";
+                    vl = BitConverter.ToUInt32(pb, p); p += 4;
+                }
+                if (vl == 0 || vl > 64 || p + (int)vl > sz) return "";
+                return Encoding.UTF8.GetString(pb, p, (int)vl).TrimEnd('\0', ' ');
+            }
+            catch { return ""; }
+        }
+
+        // "" | "v1.03"（原版 exe）| "v1.03-mod"（外壳被 mod 改过，PCK 仍是原版）| "v1.03-moddata"（PCK 也被 mod 改过，但版本标记 + 基础脚本仍是 v1.03）
+        public static string CheckGameExe(string path)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return "";
+                byte[] all = File.ReadAllBytes(path);
+                if (all.Length == OrigV103Size && string.Equals(Sha256Hex(all, 0, all.Length), OrigV103Sha256, StringComparison.OrdinalIgnoreCase)) return "v1.03";
+                long pckStart; ulong pckSize;
+                if (!LocatePck(all, out pckStart, out pckSize)) return "";
+                if (string.Equals(Sha256Hex(all, (int)pckStart, all.Length - (int)pckStart), OrigV103PckSha256, StringComparison.OrdinalIgnoreCase)) return "v1.03-mod";
+                ulong fileBase;
+                var map = PckDirectory(all, pckStart, out fileBase);
+                if (map.Count == 0) return "";
+                if (ReadProjectVersion(all, pckStart, fileBase, map) != "1.03") return "";
+                for (int i = 0; i < BaseCheckPaths.Length; i++)
+                {
+                    PckEntry e;
+                    if (!map.TryGetValue(BaseCheckPaths[i], out e)) return "";
+                    long off = pckStart + (long)fileBase + (long)e.Ofs;
+                    if (off < 0 || off + (long)e.Size > all.Length) return "";
+                    if (!string.Equals(Md5Hex(all, (int)off, (int)e.Size), BaseCheckMd5[i], StringComparison.OrdinalIgnoreCase)) return "";
+                }
+                return "v1.03-moddata";
+            }
+            catch { return ""; }
+        }
+
+        // 用户目录：默认 %APPDATA%\nophenia；exe 旁有 override.cfg 时按它的 custom_user_dir_name 走（mod 环境）
+        public static bool HasOverrideCfg(string exePath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(exePath)) return false;
+                string d = Path.GetDirectoryName(Path.GetFullPath(exePath));
+                return File.Exists(Path.Combine(d, "override.cfg"));
+            }
+            catch { return false; }
+        }
+
+        public static string UserDirFor(string exePath)
+        {
+            string appdata = Environment.GetEnvironmentVariable("APPDATA");
+            if (string.IsNullOrEmpty(appdata)) appdata = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string name = "nophenia";
+            bool custom = true;
+            try
+            {
+                if (!string.IsNullOrEmpty(exePath))
+                {
+                    string d = Path.GetDirectoryName(Path.GetFullPath(exePath));
+                    string cfg = Path.Combine(d, "override.cfg");
+                    if (File.Exists(cfg))
+                    {
+                        bool inApp = false;
+                        foreach (string raw in File.ReadAllLines(cfg, Encoding.UTF8))
+                        {
+                            string line = raw.Trim();
+                            if (line.StartsWith("[") && line.EndsWith("]")) { inApp = (line == "[application]"); continue; }
+                            if (!inApp || line.Length == 0 || line.StartsWith(";") || line.StartsWith("#")) continue;
+                            int eq = line.IndexOf('=');
+                            if (eq <= 0) continue;
+                            string k = line.Substring(0, eq).Trim();
+                            string v = line.Substring(eq + 1).Trim().Trim('"');
+                            if (k == "config/custom_user_dir_name" && v.Length > 0) name = v;
+                            else if (k == "config/use_custom_user_dir") custom = v.Equals("true", StringComparison.OrdinalIgnoreCase);
+                        }
+                    }
+                }
+            }
+            catch { }
+            if (custom) return Path.Combine(appdata, name);
+            return Path.Combine(appdata, "Godot", "app_userdata", name);
+        }
+
+        static string _activeExe = "";
+        public static void SetActiveGameExe(string exePath) { _activeExe = exePath ?? ""; }
+        public static string UserDataDir()
+        {
+            if (!string.IsNullOrEmpty(_activeExe) && File.Exists(_activeExe)) return UserDirFor(_activeExe);
+            return AppDataDir();
+        }
+
         public static string AppDataDir()
         {
             // %APPDATA% normally equals the roaming AppData folder; using the env var keeps this
@@ -201,7 +389,7 @@ namespace NopheniaDisplayTool
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "nophenia");
         }
 
-        public static string ModIniPath() { return Path.Combine(AppDataDir(), "nophenia_mod.ini"); }
+        public static string ModIniPath() { return Path.Combine(UserDataDir(), "nophenia_mod.ini"); }
         public static string ToolIniPath() { return Path.Combine(AppDataDir(), "nophenia_tool.ini"); }
 
         public static string DefaultOutput(string originalExe)
@@ -263,8 +451,7 @@ namespace NopheniaDisplayTool
             int len = all.Length;
             string _origSha;
             using (SHA256 _sha = SHA256.Create()) _origSha = BitConverter.ToString(_sha.ComputeHash(all)).Replace("-", "");
-            if (!string.Equals(_origSha, OrigV103Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new Exception("原版指纹不符：这不是受支持的 nophenia v1.03 Steam版原版 exe。\n\n可能原因：游戏已更新到新版本（如 v1.04），或这个文件被修改过。\n本补丁只支持 Steam 版 v1.03；请等待补丁更新（或点「自动搜索游戏位置」找对原版路径）。");
+            bool _exactOrig = (len == OrigV103Size && string.Equals(_origSha, OrigV103Sha256, StringComparison.OrdinalIgnoreCase));
             if (len < 1024 * 1024) throw new Exception("文件太小，不像是 nophenia.exe。");
             if (!(all[len - 4] == (byte)'G' && all[len - 3] == (byte)'D' && all[len - 2] == (byte)'P' && all[len - 1] == (byte)'C'))
                 throw new Exception("没有找到嵌入的 PCK（这不是受支持的 nophenia 原版 exe）。");
@@ -297,6 +484,28 @@ namespace NopheniaDisplayTool
                 origMap[path] = e;
             }
 
+            // ---- version gate: exact original, or a modded installation ----
+            if (!_exactOrig)
+            {
+                string _pckSha = Sha256Hex(all, (int)pckStart, len - (int)pckStart);
+                if (!string.Equals(_pckSha, OrigV103PckSha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    string _ver = ReadProjectVersion(all, pckStart, fileBaseOrig, origMap);
+                    if (_ver != "1.03")
+                        throw new Exception(string.Format("原版 SHA256 校验失败，且 GodotModLoader 环境校验未通过：游戏版本不是 v1.03（检测为「{0}」）。\n\n本补丁只支持 nophenia v1.03 Steam版（兼容 GodotModLoader ）；请确认游戏版本。", _ver == "" ? "未知" : _ver));
+                    for (int _bi = 0; _bi < BaseCheckPaths.Length; _bi++)
+                    {
+                        PckEntry _be;
+                        if (!origMap.TryGetValue(BaseCheckPaths[_bi], out _be))
+                            throw new Exception("原版 SHA256 校验失败，且 GodotModLoader 环境校验未通过：找不到基础文件 " + BaseCheckPaths[_bi] + "。");
+                        long _boff = pckStart + (long)fileBaseOrig + (long)_be.Ofs;
+                        if (_boff < 0 || _boff + (long)_be.Size > len)
+                            throw new Exception("原版 SHA256 校验失败，且 GodotModLoader 环境校验未通过：基础文件位置无效 " + BaseCheckPaths[_bi] + "。");
+                        if (!string.Equals(Md5Hex(all, (int)_boff, (int)_be.Size), BaseCheckMd5[_bi], StringComparison.OrdinalIgnoreCase))
+                            throw new Exception("原版 SHA256 校验失败，且 GodotModLoader 环境校验未通过：检测到本补丁工具与其他mod冲突（" + BaseCheckPaths[_bi] + "）。\n\n你可以把本补丁工具和当前游戏文件交给 DSH 或 AI Agent 执行框架，由 AI 执行安装。");
+                    }
+                }
+            }
             // verify this is the supported version
             foreach (string r in RemovedPaths)
                 if (!origMap.ContainsKey(r)) throw new Exception("找不到预期的脚本映射 " + r + "；这可能不是 nophenia v1.03 Steam版的 exe。");
@@ -467,7 +676,7 @@ namespace NopheniaDisplayTool
 
         public static void WriteModSettings(string aspect, string scale, string height, bool grid, bool level, string photoAspects, string customAspects, bool gameAspects, string screenW, string screenH, bool cameraEnhance, string focalDisplay, string focalConvert, string focalFactor, string exposureEv, string exposureOutside)
         {
-            Directory.CreateDirectory(AppDataDir());
+            Directory.CreateDirectory(UserDataDir());
             var sb = new StringBuilder();
             sb.Append("[display]\n");
             sb.Append("aspect=\"").Append(aspect).Append("\"\n");
@@ -493,6 +702,7 @@ namespace NopheniaDisplayTool
 
         public static void SetStartStage(string stage)
         {
+            Directory.CreateDirectory(UserDataDir());
             string path = ModIniPath();
             string text = File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : "[display]\n";
             text = text.Replace("\r\n", "\n");
@@ -699,6 +909,7 @@ namespace NopheniaDisplayTool
                     foreach (string ln in File.ReadAllLines(file, Encoding.UTF8))
                     {
                         if (ln.StartsWith("@") || ln.StartsWith("#")) continue;
+                        if (ln.Length < 2) continue;
                         int eq = ln.IndexOf('=', 1);
                         if (eq <= 0) continue;
                         string k = ln.Substring(0, eq);
@@ -790,6 +1001,7 @@ namespace NopheniaDisplayTool
         TextBlock lblGame;
         TextBlock lblMod;
         TextBlock lblVersion;
+        TextBlock lblModEnv;
         TextBox tbLog;
         StackPanel _progRow;
         ProgressBar pbGen;
@@ -1202,6 +1414,8 @@ namespace NopheniaDisplayTool
             right.Children.Add(gameRow);
             lblVersion = new TextBlock { FontSize = 11.5, Foreground = SB(20, 100, 40), Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, Text = "游戏版本：检测中…" };
             right.Children.Add(lblVersion);
+            lblModEnv = new TextBlock { FontSize = 11.5, Foreground = SB(30, 70, 150), Margin = new Thickness(0, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+            right.Children.Add(lblModEnv);
             lblMod = new TextBlock { FontSize = 11.5, Foreground = SB(100, 100, 100), Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             right.Children.Add(lblMod);
 
@@ -1273,10 +1487,18 @@ namespace NopheniaDisplayTool
             var cbEvFixed = new CheckBox { Content = "启用曝光补偿（; / '，即分号和引号）", IsChecked = true, IsEnabled = false, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 16, 0) };
             evFakeRow.Children.Add(cbEvFixed);
             _photoBody.Children.Add(evFakeRow);
+            var slowRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
+            var cbSlowFixed = new CheckBox { Content = "缓慢移动相机（Shift）", IsChecked = true, IsEnabled = false, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 16, 0) };
+            slowRow.Children.Add(cbSlowFixed);
+            _photoBody.Children.Add(slowRow);
+            var hintRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
+            var cbHintFixed = new CheckBox { Content = "键位提示拓展", IsChecked = true, IsEnabled = false, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 16, 0) };
+            hintRow.Children.Add(cbHintFixed);
+            _photoBody.Children.Add(hintRow);
             _photoBody.Children.Add(SectionBand("画幅设置", Color.FromRgb(213, 237, 196), Color.FromRgb(242, 251, 234), Color.FromRgb(38, 84, 24), Color.FromRgb(160, 200, 140)));
             _photoBody.Children.Add(new TextBlock { Text = "拍照模式下可以按【 / 】在已选定的画幅间切换", FontSize = 11, Foreground = SB(95, 105, 115), Margin = new Thickness(0, 2, 0, 0) });
             var aspectBox = new Border { Margin = new Thickness(0, 4, 0, 2), CornerRadius = new CornerRadius(4), BorderBrush = SB(178, 196, 220), BorderThickness = new Thickness(1), Background = SB(252, 253, 255), Padding = new Thickness(5, 2, 2, 2) };
-            var aspectScroll = new ScrollViewer { Height = 110, VerticalScrollBarVisibility = ScrollBarVisibility.Visible, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
+            var aspectScroll = new ScrollViewer { Height = 90, VerticalScrollBarVisibility = ScrollBarVisibility.Visible, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
             paAspectList = new StackPanel { Margin = new Thickness(0) };
             aspectScroll.Content = paAspectList;
             aspectBox.Child = aspectScroll;
@@ -1677,6 +1899,19 @@ namespace NopheniaDisplayTool
 
         void LoadState()
         {
+            string saved = PatchEngine.ReadToolGameExe();
+            if (!string.IsNullOrEmpty(saved) && File.Exists(saved)) gameExe = saved;
+            else
+            {
+                string detected = PatchEngine.DetectGameExe();
+                if (!string.IsNullOrEmpty(detected))
+                {
+                    gameExe = detected;
+                PatchEngine.SetActiveGameExe(gameExe);
+                    try { PatchEngine.WriteToolGameExe(gameExe); } catch { }
+                }
+            }
+            PatchEngine.SetActiveGameExe(gameExe);
             string[] ms = PatchEngine.ReadModSettings();
             _syncing = true;
             int sw0 = 0, sh0 = 0;
@@ -1761,25 +1996,26 @@ namespace NopheniaDisplayTool
             cbGrid.IsChecked = ms.Length > 3 && ms[3] == "1";
             cbLevel.IsChecked = ms.Length > 4 && ms[4] == "1";
 
-            string saved = PatchEngine.ReadToolGameExe();
-            if (!string.IsNullOrEmpty(saved) && File.Exists(saved)) gameExe = saved;
-            else
-            {
-                string detected = PatchEngine.DetectGameExe();
-                if (!string.IsNullOrEmpty(detected))
-                {
-                    gameExe = detected;
-                    try { PatchEngine.WriteToolGameExe(gameExe); } catch { }
-                }
-            }
         }
 
         void RefreshState()
         {
             lblGame.Text = string.IsNullOrEmpty(gameExe) ? Tr("请点击「浏览…」，手动指定原版游戏的.exe文件") : gameExe;
-            if (!string.IsNullOrEmpty(gameExe) && File.Exists(gameExe) && PatchEngine.CheckOriginalExe(gameExe) == "v1.03")
+            PatchEngine.SetActiveGameExe(gameExe);
+            string _gv = (!string.IsNullOrEmpty(gameExe) && File.Exists(gameExe)) ? PatchEngine.CheckGameExe(gameExe) : "";
+            if (_gv == "v1.03")
             {
                 lblVersion.Text = Tr("游戏版本：v1.03 Steam版 ✓（SHA-256校验通过）");
+                lblVersion.Foreground = SB(20, 100, 40);
+            }
+            else if (_gv == "v1.03-mod")
+            {
+                lblVersion.Text = Tr("游戏版本：v1.03 + GodotModLoader ✓（整体校验通过）");
+                lblVersion.Foreground = SB(20, 100, 40);
+            }
+            else if (_gv == "v1.03-moddata")
+            {
+                lblVersion.Text = Tr("游戏版本：v1.03 + GodotModLoader ✓（最小校验通过）");
                 lblVersion.Foreground = SB(20, 100, 40);
             }
             else if (!string.IsNullOrEmpty(gameExe) && File.Exists(gameExe))
@@ -1791,6 +2027,15 @@ namespace NopheniaDisplayTool
             {
                 lblVersion.Text = Tr("游戏版本：未找到原版游戏的.exe文件");
                 lblVersion.Foreground = SB(120, 90, 20);
+            }
+            if (lblModEnv != null)
+            {
+                if (!string.IsNullOrEmpty(gameExe) && File.Exists(gameExe) && PatchEngine.HasOverrideCfg(gameExe))
+                {
+                    lblModEnv.Text = string.Format(Tr("已检测到 GodotModLoader 环境 · 设置写入：{0}"), PatchEngine.UserDirFor(gameExe));
+                    lblModEnv.Visibility = Visibility.Visible;
+                }
+                else { lblModEnv.Text = ""; lblModEnv.Visibility = Visibility.Collapsed; }
             }
             if (string.IsNullOrEmpty(gameExe))
             {
@@ -1814,7 +2059,7 @@ namespace NopheniaDisplayTool
         void BrowseGame()
         {
             var dlg = new OpenFileDialog();
-            dlg.Title = "请选择原版的 nophenia.exe";
+            dlg.Title = "请选择 nophenia.exe（原版 / GodotModLoader版本）";
             dlg.Filter = "nophenia.exe|nophenia.exe|所有 exe|*.exe";
             dlg.CheckFileExists = true;
             try
@@ -1827,10 +2072,11 @@ namespace NopheniaDisplayTool
             {
                 if (!string.Equals(Path.GetFileName(dlg.FileName), "nophenia.exe", StringComparison.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show(this, "请选择原版的 nophenia.exe。", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, "请选择 nophenia.exe（原版 / GodotModLoader版本）", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 gameExe = dlg.FileName;
+                PatchEngine.SetActiveGameExe(gameExe);
                 try { PatchEngine.WriteToolGameExe(gameExe); } catch { }
                 RefreshState();
             }
@@ -1838,6 +2084,7 @@ namespace NopheniaDisplayTool
 
         bool SaveAll(bool showStatus)
         {
+            PatchEngine.SetActiveGameExe(gameExe);
             string aspect = ScreenAspectCode();
             string scale = ScaleCodes[cbScale.SelectedIndex];
             int rh = (int)Math.Round(slRender.Value);
@@ -1912,7 +2159,7 @@ namespace NopheniaDisplayTool
         {
             if (string.IsNullOrEmpty(gameExe) || !File.Exists(gameExe))
             {
-                MessageBox.Show(this, "请先选择原版 nophenia.exe。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "请先选择 nophenia.exe（原版 / GodotModLoader版本）", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             SaveAll(false);
@@ -1985,7 +2232,7 @@ namespace NopheniaDisplayTool
         {
             if (string.IsNullOrEmpty(gameExe) || !File.Exists(gameExe))
             {
-                MessageBox.Show(this, "请先选择原版 nophenia.exe。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "请先选择 nophenia.exe（原版 / GodotModLoader版本）", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             try
@@ -2039,7 +2286,7 @@ namespace NopheniaDisplayTool
         {
             if (string.IsNullOrEmpty(gameExe) || !File.Exists(gameExe))
             {
-                MessageBox.Show(this, "请先选择原版 nophenia.exe。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "请先选择 nophenia.exe（原版 / GodotModLoader版本）", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             try
@@ -2120,7 +2367,7 @@ namespace NopheniaDisplayTool
         {
             if (string.IsNullOrEmpty(gameExe) || !File.Exists(gameExe))
             {
-                MessageBox.Show(this, "请先选择原版 nophenia.exe。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "请先选择 nophenia.exe（原版 / GodotModLoader版本）", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             string outPath = PatchEngine.DefaultOutput(gameExe);
@@ -2144,7 +2391,7 @@ namespace NopheniaDisplayTool
         {
             try
             {
-                string dir = Path.Combine(PatchEngine.AppDataDir(), "gallery");
+                string dir = Path.Combine(PatchEngine.UserDataDir(), "gallery");
                 Directory.CreateDirectory(dir);
                 Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
                 SetStatus(string.Format(Tr("已打开截图文件夹：{0}"), dir));
@@ -2180,6 +2427,7 @@ namespace NopheniaDisplayTool
             if (!string.IsNullOrEmpty(detected))
             {
                 gameExe = detected;
+                PatchEngine.SetActiveGameExe(gameExe);
                 try { PatchEngine.WriteToolGameExe(gameExe); } catch { }
                 RefreshState();
                 SetStatus(Tr("自动搜索成功"));
