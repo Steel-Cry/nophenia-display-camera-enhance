@@ -9,7 +9,7 @@
 
 适用于 nophenia v1.03 Steam版本（Godot 4.7.2），其他版本不支持。
 工具会校验原版 exe 的 SHA-256；不是受支持的 v1.03 会拒绝生成并提示。
-也支持 GodotModLoader / mod manager 装过 mod 的 v1.03 副本（见【用 mod 版游戏】）。
+也支持 GodotModLoader 环境的 nophenia.exe（见【选择 GodotModLoader 环境的 nophenia】）。
 
 【文件】
   NopheniaDisplayPatch.exe   工具（双击打开；会弹 UAC，点「是」）
@@ -43,12 +43,12 @@
   · 按钮下方的只读框（右侧带滚动条）会记录每次操作的结果（保存、生成、启动等）。
   · 注意：Steam 里的「开始游戏」启动的还是原版 nophenia.exe。
 
-【用 mod 版游戏】
-  · 用 GodotModLoader / mod manager 装过 mod 的 v1.03 副本也能用：点「浏览…」选那份装过 mod 的 nophenia.exe。
-  · 工具会显示「游戏版本：v1.03 + GodotModLoader ✓（整体校验通过）」（PCK 被改过时为「最小校验通过」），
-    并多显示一行「已检测到 GodotModLoader 环境 · 设置写入：…」。
-  · 设置、截图目录会按 exe 旁 override.cfg 的用户目录走（常见是 %APPDATA%\nophenia_mp），不会动原版那份。
-  · 生成、启动、快捷方式都照旧；其它 mod 若改过补丁要替换的 4 个基础脚本，工具会拒绝并提示。
+【选择 GodotModLoader 环境的 nophenia】
+  · 游戏装过 GodotModLoader 的 mod 时，点「浏览…」选带 GodotModLoader 环境的 nophenia.exe 就行，生成、启动、快捷方式都能正常用。
+  · 存档文件和截图文件夹会与该 exe 共享（通常是 %APPDATA%\nophenia_mp）。
+  · 工具会显示「游戏版本：v1.03 + GodotModLoader ✓（整体校验通过）」（PCK 被改过时为「最小校验通过」）和「已检测到 GodotModLoader 环境 · 设置写入：…」。
+  · 兼容大部分 nophenia 模组；需要装完其他模组之后再使用本补丁工具。
+  · 如果别的 mod 改过本补丁要替换的游戏脚本，工具会提示冲突并拒绝生成。
 
 【立绘 / 图标】
   · 左下角的小狼娘立绘（透明底，悬停显示「小狼娘，由DeepSeek扮演」）：原图豆包AI生成（绿幕底，抠图去除背景），

@@ -30,21 +30,23 @@ You can also add on-screen photo guides, including rule-of-thirds lines and a le
 
 Adds camera roll control, so you can try tilted compositions.
 
-Adds slow camera movement — hold Shift to fine-tune your framing; hold Ctrl for the original fast camera speed.
+Adds slow camera movement — hold Shift to fine-tune your framing.
+
+Ctrl keeps the original behaviour — hold it to move the camera quickly.
 
 Adds exposure compensation: it changes exposure by adjusting the in-game light value (it also works as a night-vision potion).
 
 Also supports real-time focal length display / custom conversion, so you can use the camera you actually own in-game.
 
-Adds a camera-UI toggle — press B in photo mode to hide/show the camera UI and get a cleaner frame.
+Adds a hide-camera-UI feature — press B in photo mode to hide/show the camera UI.
 
 ### 3. Stage skip (may cause some bugs)
 
 Using the debug entry points the *nophenia* developers left behind, you can start the game from a chosen scene.
 
-### 4. Works with modded games
+### 4. GodotModLoader compatibility (experimental)
 
-Modded *nophenia* copies using GodotModLoader work too — for example multiplayer or the phone-menu teleport mod. Just pick that modded `nophenia.exe`, and settings/screenshots will follow the mod's user folder.
+Compatible with most *nophenia* mods; install the other mods first, then use this patch tool.
 
 ## Important notes
 
@@ -90,11 +92,11 @@ After you quit the game, remember to click the middle button; from then on you c
 
 If you change settings, click the left button again; the existing shortcut keeps working.
 
-### 4. Using a modded game
+### 4. Choosing the GodotModLoader version of nophenia
 
-If your game was modded with GodotModLoader, click "Browse…" and pick that modded `nophenia.exe`. The tool will recognise it, and generating, launching, and creating a shortcut all work as usual.
+If your game has GodotModLoader installed, click "Browse…" and choose the `nophenia.exe` in that GodotModLoader environment — generating, launching, and the desktop shortcut all work as usual.
 
-Settings and screenshots go to the mod's user folder (for example `%APPDATA%\nophenia_mp`) and won't touch the original's folder.
+Save files and screenshots are shared with that exe.
 
 ### 5. If you run into a problem
 
